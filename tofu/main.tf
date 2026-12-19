@@ -11,67 +11,36 @@ provider "incus" {
   default_remote = "local"
 }
 
-resource "incus_instance" "redpanda" {
-  project = "default"
-  name    = "redpanda"
-  image   = "images:debian/12/cloud"
-  type    = "virtual-machine"
-
-  file {
-    content            = local.ssh_pubkey
-    target_path        = "/root/.ssh/authorized_keys"
-    uid                = 0
-    gid                = 0
-    mode               = "0600"
-    create_directories = true
+locals {
+  nodes = {
+    redpanda   = "10.131.96.10"
+    clickhouse = "10.131.96.20"
   }
 
-  device {
-    name = "storage"
-    type = "disk"
-
-    properties = {
-      path = "/"
-      pool = "default"
-    }
-  }
-
-  exec = {
-    "00-install-ssh" = {
-      command = ["apt-get", "update"]
-      trigger = "once"
-    }
-
-    "01-install-ssh" = {
-      command = ["apt-get", "install", "-y", "openssh-server"]
-      timeout = "5m"
-      trigger = "once"
-    }
-
-    "10-restart-ssh" = {
-      command = ["systemctl", "restart", "ssh"]
-    }
-  }
-
-  wait_for {
-    type = "agent"
-  }
-
+  cloud_init = <<-EOF
+    #cloud-config
+    package_update: true
+    packages:
+      - openssh-server
+    users:
+      - name: root
+        ssh_authorized_keys:
+          - ${local.ssh_pubkey}
+    runcmd:
+      - systemctl enable --now ssh
+  EOF
 }
 
-resource "incus_instance" "clickhouse" {
+resource "incus_instance" "node" {
+  for_each = local.nodes
+
   project = "default"
-  name    = "clickhouse"
+  name    = each.key
   image   = "images:debian/12/cloud"
   type    = "virtual-machine"
 
-  file {
-    content            = local.ssh_pubkey
-    target_path        = "/root/.ssh/authorized_keys"
-    uid                = 0
-    gid                = 0
-    mode               = "0600"
-    create_directories = true
+  config = {
+    "cloud-init.user-data" = local.cloud_init
   }
 
   device {
@@ -84,25 +53,17 @@ resource "incus_instance" "clickhouse" {
     }
   }
 
-  exec = {
-    "00-install-ssh" = {
-      command = ["apt-get", "update"]
-      trigger = "once"
-    }
+  device {
+    name = "eth0"
+    type = "nic"
 
-    "01-install-ssh" = {
-      command = ["apt-get", "install", "-y", "openssh-server"]
-      timeout = "5m"
-      trigger = "once"
-    }
-
-    "10-restart-ssh" = {
-      command = ["systemctl", "restart", "ssh"]
+    properties = {
+      network        = "incusbr0"
+      "ipv4.address" = each.value
     }
   }
 
   wait_for {
     type = "agent"
   }
-
 }

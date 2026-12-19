@@ -1,0 +1,6 @@
+myhosts:
+  hosts:
+    redpanda:
+      ansible_host: 10.131.96.10
+    clickhouse:
+      ansible_host: 10.131.96.20
