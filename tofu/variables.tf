@@ -1,4 +1,4 @@
-variable "ssh_pubkey" {
+variable "ssh_key_path" {
   type    = string
-  default = file(pathexpand("~/.ssh/id_ed25519.pub"))
+  default = "~/.ssh/id_ed25519.pub"
 }
