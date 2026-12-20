@@ -30,7 +30,7 @@ func main() {
 
 	done := make(chan struct{})
 	for {
-		latency := (rand.Int() % 100) + 13
+		latency := rand.Intn(100) + 13
 		event := Event{
 			Service:   "checkout-api",
 			Level:     "",
