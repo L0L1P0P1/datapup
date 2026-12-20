@@ -1,0 +1,7 @@
+redpanda_bind_ip: "10.131.96.10"
+redpanda_kafka_port: 9092
+redpanda_admin_port: 9644
+redpanda_topic: "raw-logs"
+redpanda_partitions: 4
+redpanda_retention_ms: 86400000 # 24h
+redpanda_retention_bytes: 5368709120 # 5 GiB

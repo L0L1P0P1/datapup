@@ -1,0 +1,18 @@
+redpanda:
+  data_directory: /var/lib/redpanda/data
+  node_id: 0
+  seed_servers: []
+  rpc_server:
+    address: {{ redpanda_bind_ip }}
+    port: 33145
+  kafka_api:
+    - address: 0.0.0.0
+      port: {{ redpanda_kafka_port }}
+  advertised_kafka_api:
+    - address: {{ redpanda_bind_ip }}
+      port: {{ redpanda_kafka_port }}
+  admin:
+    - address: 0.0.0.0
+      port: {{ redpanda_admin_port }}
+  developer_mode: true
+  auto_create_topics_enabled: false

@@ -1,6 +1,6 @@
 myhosts:
   hosts:
-    redpanda:
+    kafka-01:
       ansible_host: 10.131.96.10
-    clickhouse:
+    store-01:
       ansible_host: 10.131.96.20

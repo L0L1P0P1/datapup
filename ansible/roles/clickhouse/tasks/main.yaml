@@ -1,0 +1,77 @@
+- name: Install prerequisite packages
+  ansible.builtin.apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Add ClickHouse GPG key
+  ansible.builtin.get_url:
+    url: https://packages.clickhouse.com/rpm/lts/repodata/repomd.xml.key
+    dest: /tmp/clickhouse.asc
+    mode: "0644"
+
+- name: Dearmor ClickHouse GPG key
+  ansible.builtin.command:
+    cmd: gpg --yes --dearmor -o /usr/share/keyrings/clickhouse-keyring.gpg /tmp/clickhouse.asc
+    creates: /usr/share/keyrings/clickhouse-keyring.gpg
+
+- name: Add ClickHouse apt repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/clickhouse-keyring.gpg] https://packages.clickhouse.com/deb stable main"
+    state: present
+    filename: clickhouse
+
+- name: Install ClickHouse server and client
+  ansible.builtin.apt:
+    name:
+      - clickhouse-server
+      - clickhouse-client
+    state: present
+    update_cache: true
+
+- name: Ensure ClickHouse data directory ownership
+  ansible.builtin.file:
+    path: /var/lib/clickhouse
+    state: directory
+    owner: clickhouse
+    group: clickhouse
+    mode: "0750"
+
+- name: Deploy ClickHouse datapup overrides
+  ansible.builtin.template:
+    src: datapup.xml.j2
+    dest: /etc/clickhouse-server/config.d/datapup.xml
+    owner: clickhouse
+    group: clickhouse
+    mode: "0644"
+  notify: Restart clickhouse
+
+- name: Ensure ClickHouse service is started and enabled
+  ansible.builtin.service:
+    name: clickhouse-server
+    state: started
+    enabled: true
+
+- name: Flush handlers before applying schema
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for ClickHouse HTTP port
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ clickhouse_http_port }}"
+    timeout: 60
+
+- name: Copy ClickHouse schema file
+  ansible.builtin.copy:
+    src: schema.sql
+    dest: /tmp/clickhouse-schema.sql
+    mode: "0644"
+
+- name: Apply ClickHouse schema
+  ansible.builtin.command:
+    cmd: clickhouse-client --multiquery --queries-file /tmp/clickhouse-schema.sql
+  changed_when: false

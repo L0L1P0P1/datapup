@@ -1,0 +1,4 @@
+- name: Restart redpanda
+  ansible.builtin.service:
+    name: redpanda
+    state: restarted

@@ -1,0 +1,68 @@
+- name: Install prerequisite packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: true
+
+- name: Add Redpanda apt repository
+  ansible.builtin.shell:
+    cmd: curl -1sLf 'https://dl.redpanda.com/nzc4ZYQK3WRGd9sy/redpanda/cfg/setup/bash.deb.sh' | bash
+    creates: /etc/apt/sources.list.d/redpanda-redpanda.list
+
+- name: Install Redpanda
+  ansible.builtin.apt:
+    name: redpanda
+    state: present
+    update_cache: true
+
+- name: Ensure Redpanda data directory exists
+  ansible.builtin.file:
+    path: /var/lib/redpanda/data
+    state: directory
+    owner: redpanda
+    group: redpanda
+    mode: "0750"
+
+- name: Deploy Redpanda configuration
+  ansible.builtin.template:
+    src: redpanda.yaml.j2
+    dest: /etc/redpanda/redpanda.yaml
+    owner: redpanda
+    group: redpanda
+    mode: "0644"
+  notify: Restart redpanda
+
+- name: Ensure Redpanda service is started and enabled
+  ansible.builtin.service:
+    name: redpanda
+    state: started
+    enabled: true
+
+- name: Flush handlers before creating topics
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Redpanda admin API
+  ansible.builtin.wait_for:
+    host: "{{ redpanda_bind_ip }}"
+    port: "{{ redpanda_admin_port }}"
+    timeout: 60
+
+- name: Check if raw-logs topic exists
+  ansible.builtin.command:
+    cmd: rpk topic describe {{ redpanda_topic }} --brokers {{ redpanda_bind_ip }}:{{ redpanda_kafka_port }}
+  register: topic_check
+  changed_when: false
+  failed_when: false
+
+- name: Create raw-logs topic
+  ansible.builtin.command:
+    cmd: >
+      rpk topic create {{ redpanda_topic }}
+      --brokers {{ redpanda_bind_ip }}:{{ redpanda_kafka_port }}
+      --partitions {{ redpanda_partitions }}
+      --replicas 1
+      -c retention.ms={{ redpanda_retention_ms }}
+      -c retention.bytes={{ redpanda_retention_bytes }}
+  when: topic_check.rc != 0

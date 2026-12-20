@@ -13,8 +13,8 @@ provider "incus" {
 
 locals {
   nodes = {
-    redpanda   = "10.131.96.10"
-    clickhouse = "10.131.96.20"
+    kafka-01 = "10.131.96.10"
+    store-01 = "10.131.96.20"
   }
 
   cloud_init = <<-EOF

@@ -1,0 +1,13 @@
+<clickhouse>
+    <listen_host>{{ clickhouse_listen_host }}</listen_host>
+    <http_port>{{ clickhouse_http_port }}</http_port>
+    <tcp_port>{{ clickhouse_tcp_port }}</tcp_port>
+
+    <prometheus>
+        <endpoint>/metrics</endpoint>
+        <port>{{ clickhouse_metrics_port }}</port>
+        <metrics>true</metrics>
+        <events>true</events>
+        <asynchronous_metrics>true</asynchronous_metrics>
+    </prometheus>
+</clickhouse>

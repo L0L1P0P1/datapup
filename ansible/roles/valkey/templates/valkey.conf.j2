@@ -1,0 +1,13 @@
+bind 127.0.0.1 {{ valkey_bind_ip }}
+port {{ valkey_port }}
+protected-mode no
+tcp-keepalive 300
+
+dir {{ valkey_data_dir }}
+appendonly yes
+appendfsync everysec
+
+maxmemory {{ valkey_maxmemory }}
+maxmemory-policy noeviction
+
+loglevel notice
