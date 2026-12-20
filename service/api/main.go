@@ -15,8 +15,8 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("no .env file found, using environment / defaults")
 	}
-	valkeyAddr := getEnv("VALKEY_ADDR", "10.10.2.40:6379")
-	kafkaAddr := getEnv("KAFKA_ADDR", "10.10.2.30:9092")
+	valkeyAddr := getEnv("VALKEY_ADDR", "10.131.96.20:6379")
+	kafkaAddr := getEnv("KAFKA_ADDR", "10.131.96.10:9092")
 	listenAddr := getEnv("LISTEN_ADDR", "0.0.0.0:8765")
 
 	valkeyClient, err := valkey.NewClient(valkey.ClientOption{
