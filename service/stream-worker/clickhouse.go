@@ -19,15 +19,6 @@ func (d *DB) Close() error {
 	return d.conn.Close()
 }
 
-type EnrichedEvent struct {
-	Timestamp    time.Time       `json:"timestamp"`
-	Service      string          `json:"service"`
-	Level        string          `json:"level"`
-	Message      string          `json:"message"`
-	LatencyMs    uint32          `json:"latency_ms"`
-	FlagSnapshot map[string]bool `json:"flag_snapshot"`
-}
-
 func (d *DB) InsertLogs(ctx context.Context, events []EnrichedEvent) error {
 	if len(events) == 0 {
 		return nil
@@ -55,7 +46,7 @@ func (d *DB) InsertLogs(ctx context.Context, events []EnrichedEvent) error {
 
 var dialCount atomic.Uint64
 
-func initializeClickhouse(ctx context.Context, addr, database, username, password string) (*DB, error) {
+func InitializeClickhouse(ctx context.Context, addr, database, username, password string) (*DB, error) {
 	conn, err := clickhouse.Open(&clickhouse.Options{
 		Addr: []string{addr},
 		Auth: clickhouse.Auth{
