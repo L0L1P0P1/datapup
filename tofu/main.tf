@@ -12,9 +12,15 @@ provider "incus" {
 }
 
 locals {
-  nodes = {
+  VMs = {
     kafka-01 = "10.131.96.10"
     store-01 = "10.131.96.20"
+  }
+
+  containers = {
+    api-01           = "10.131.96.30"
+    loadgen-01       = "10.131.96.40"
+    stream-worker-01 = "10.131.96.50"
   }
 
   cloud_init = <<-EOF
@@ -31,8 +37,8 @@ locals {
   EOF
 }
 
-resource "incus_instance" "node" {
-  for_each = local.nodes
+resource "incus_instance" "VMs" {
+  for_each = local.VMs
 
   project = "default"
   name    = each.key
@@ -65,5 +71,42 @@ resource "incus_instance" "node" {
 
   wait_for {
     type = "agent"
+  }
+}
+
+resource "incus_instance" "containers" {
+  for_each = local.containers
+
+  project = "default"
+  name    = each.key
+  image   = "images:debian/12/cloud"
+  type    = "container"
+
+  config = {
+    "cloud-init.user-data" = local.cloud_init
+  }
+
+  device {
+    name = "storage"
+    type = "disk"
+
+    properties = {
+      path = "/"
+      pool = "default"
+    }
+  }
+
+  device {
+    name = "eth0"
+    type = "nic"
+
+    properties = {
+      network        = "incusbr0"
+      "ipv4.address" = each.value
+    }
+  }
+
+  wait_for {
+    type = "ipv4"
   }
 }
