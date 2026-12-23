@@ -1,0 +1,29 @@
+- name: Create directory for Binary
+  ansible.builtin.file:
+    path: "/app"
+    state: directory
+    mode: "0750"
+
+- name: Copy binary to Remote
+  ansible.builtin.copy:
+    src: ../../../../service/loadgen/build/{{ item }}
+    dest: /app/{{ item }}
+    mode: "0755"
+  loop:
+    - loadgen
+    - .env
+
+- name: Deploy systemd service
+  ansible.builtin.template:
+    src: loadgen.service.j2
+    dest: /etc/systemd/system/loadgen.service
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart loadgen
+
+- name: Ensure loadgen service is started and enabled
+  ansible.builtin.service:
+    name: loadgen
+    state: started
+    enabled: true

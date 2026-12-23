@@ -16,3 +16,21 @@
   roles:
     - clickhouse
     - valkey
+
+- name: Configure api
+  hosts: api-01
+  become: true
+  roles:
+    - api
+
+- name: Configure stream-worker
+  hosts: stream-worker-01
+  become: true
+  roles:
+    - stream-worker
+
+- name: Configure loadgen
+  hosts: loadgen-01
+  become: true
+  roles:
+    - loadgen

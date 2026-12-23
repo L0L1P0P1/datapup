@@ -1,0 +1,16 @@
+[Unit]
+Description=stream-api go binary
+After=network.target
+
+[Service]
+Type=simple
+User=stream-api
+Group=stream-api
+WorkingDirectory=/app
+ExecStart=/app/stream-api
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+
