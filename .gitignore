@@ -1,3 +1,8 @@
 tofu/.terraform/
 tofu/*.tfstate*
 service/api/build
+service/loadgen/build
+service/stream-worker/build
+service/api/.env
+service/loadgen/.env
+service/stream-worker/.env

@@ -23,7 +23,7 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		fmt.Println("no .env file found, using environment / defaults")
 	}
-	api_addr := getEnv("api_addr", "10.131.96.30:8765")
+	api_addr := getEnv("API_ADDR", "10.131.96.30:8765")
 
 	ticker := time.NewTicker(20 * time.Millisecond)
 	defer ticker.Stop()
