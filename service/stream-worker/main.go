@@ -4,6 +4,8 @@ import (
 	"context"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -28,7 +30,9 @@ func main() {
 	}
 	defer kafka.Close()
 
-	ctx := context.Background()
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
 	k := KafkaClient{kafka}
 	c, err := InitializeClickhouse(ctx, clickhouseAddr, "logs", "default", "")
 
@@ -36,13 +40,29 @@ func main() {
 		panic(err)
 	}
 
+	go func(ctx context.Context) {
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				k.CommitOffsets(ctx)
+			case <-ctx.Done():
+				k.CommitOffsets(ctx)
+				stop()
+			}
+		}
+	}(ctx)
+
 	for {
 		batch, err := k.FetchBatch(ctx, 500)
 		if err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
+			log.Println("failed to fetch batch")
 		}
+		if err := c.InsertLogs(ctx, batch.Events); err != nil {
+			log.Println("failed to insert batch")
+		}
+		batch.MarkCommit()
 	}
 
 }

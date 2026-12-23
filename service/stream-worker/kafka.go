@@ -13,8 +13,8 @@ type KafkaClient struct {
 }
 
 type FetchedBatch struct {
-	Events []EnrichedEvent
-	Commit func()
+	Events     []EnrichedEvent
+	MarkCommit func()
 }
 
 func (k *KafkaClient) FetchBatch(ctx context.Context, max_p int) (FetchedBatch, error) {
@@ -45,4 +45,8 @@ func (k *KafkaClient) FetchBatch(ctx context.Context, max_p int) (FetchedBatch, 
 	}
 
 	return FetchedBatch{events, mark}, nil
+}
+
+func (k *KafkaClient) CommitOffsets(ctx context.Context) error {
+	return k.client.CommitMarkedOffsets(ctx)
 }
