@@ -2,35 +2,35 @@
   hosts: all
   become: true
   roles:
-    - common
+    - { role: common, tags: common }
 
 - name: Configure streaming broker (Redpanda)
   hosts: kafka-01
   become: true
   roles:
-    - redpanda
+    - { role: redpanda, tags: redpanda }
 
 - name: Configure data store (ClickHouse + Valkey)
   hosts: store-01
   become: true
   roles:
-    - clickhouse
-    - valkey
+    - { role: clickhouse, tags: clickhouse }
+    - { role: valkey, tags: valkey }
 
 - name: Configure api
   hosts: api-01
   become: true
   roles:
-    - api
+    - { role: api, tags: api }
 
 - name: Configure stream-worker
   hosts: stream-worker-01
   become: true
   roles:
-    - stream-worker
+    - { role: stream-worker, tags: stream-worker }
 
 - name: Configure loadgen
   hosts: loadgen-01
   become: true
   roles:
-    - loadgen
+    - { role: loadgen, tags: loadgen }

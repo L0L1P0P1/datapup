@@ -16,14 +16,14 @@
 
 - name: Download and extract Valkey
   ansible.builtin.unarchive:
-    src: "https://github.com/valkey-io/valkey/releases/download/{{ valkey_version }}/valkey-{{ valkey_version }}-linux-x86_64.tar.gz"
+    src: "https://download.valkey.io/releases/valkey-{{ valkey_version }}-noble-x86_64.tar.gz"
     dest: /tmp
     remote_src: true
     creates: "/tmp/valkey-{{ valkey_version }}"
 
 - name: Install Valkey binaries
   ansible.builtin.copy:
-    src: "/tmp/valkey-{{ valkey_version }}/bin/{{ item }}"
+    src: "/tmp/valkey-{{ valkey_version }}-noble-x86_64/bin/{{ item }}"
     dest: "/usr/local/bin/{{ item }}"
     mode: "0755"
     remote_src: true

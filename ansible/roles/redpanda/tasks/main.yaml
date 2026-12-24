@@ -8,8 +8,9 @@
 
 - name: Add Redpanda apt repository
   ansible.builtin.shell:
-    cmd: curl -1sLf 'https://dl.redpanda.com/nzc4ZYQK3WRGd9sy/redpanda/cfg/setup/bash.deb.sh' | bash
-    creates: /etc/apt/sources.list.d/redpanda-redpanda.list
+    cmd: curl -fsSL --tlsv1.2 https://linux.pkg.redpanda.com/setup-redpanda.deb.sh | bash
+  args:
+    executable: /bin/bash
 
 - name: Install Redpanda
   ansible.builtin.apt:
@@ -48,6 +49,17 @@
     host: "{{ redpanda_bind_ip }}"
     port: "{{ redpanda_admin_port }}"
     timeout: 60
+
+- name: Check protected_mode
+  ansible.builtin.command:
+    cmd: rpk cluster config get protected_mode -X admin.hosts=127.0.0.1:{{ redpanda_admin_port }}
+  register: protected_mode
+  changed_when: false
+
+- name: Disable protected_mode so remote clients can connect
+  ansible.builtin.command:
+    cmd: rpk cluster config set protected_mode false -X admin.hosts=127.0.0.1:{{ redpanda_admin_port }}
+  when: protected_mode.stdout | trim != "false"
 
 - name: Check if raw-logs topic exists
   ansible.builtin.command:
