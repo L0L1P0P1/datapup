@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/joho/godotenv"
 	"io"
 	"math/rand"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 type Event struct {
@@ -24,8 +26,13 @@ func main() {
 		fmt.Println("no .env file found, using environment / defaults")
 	}
 	api_addr := getEnv("API_ADDR", "10.131.96.30:8765")
+	rps, err := strconv.Atoi(getEnv("RPS", "50"))
 
-	ticker := time.NewTicker(20 * time.Millisecond)
+	if err != nil {
+		fmt.Println("invalid RPS", os.Getenv("RPS"))
+	}
+
+	ticker := time.NewTicker(time.Second / time.Duration(rps))
 	defer ticker.Stop()
 
 	client := &http.Client{Timeout: 2 * time.Second}
