@@ -1,5 +1,5 @@
 valkey_version: "9.2.2"
-valkey_bind_ip: "10.10.2.40"
+valkey_bind_ip: "10.131.96.20"
 valkey_port: 6379
 valkey_maxmemory: "256mb"
 valkey_data_dir: "/var/lib/valkey"

@@ -2,7 +2,7 @@
   ansible.builtin.systemd:
     daemon_reload: true
 
-- name: Restart stream-api
+- name: Restart stream-worker
   ansible.builtin.service:
-    name: stream-api
+    name: stream-worker.service
     state: restarted

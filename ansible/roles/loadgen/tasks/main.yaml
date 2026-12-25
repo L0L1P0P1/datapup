@@ -1,14 +1,28 @@
+- name: Create loadgen system user
+  ansible.builtin.user:
+    name: loadgen
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
 - name: Create directory for Binary
   ansible.builtin.file:
     path: "/app"
     state: directory
     mode: "0750"
+    owner: loadgen
+    group: loadgen
 
 - name: Copy binary to Remote
   ansible.builtin.copy:
     src: ../../../../service/loadgen/build/{{ item }}
     dest: /app/{{ item }}
     mode: "0755"
+    owner: loadgen
+    group: loadgen
+  notify:
+    - Reload systemd
+    - Restart loadgen
   loop:
     - loadgen
     - .env

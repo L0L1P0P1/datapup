@@ -2,10 +2,10 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/joho/godotenv"
+	"io"
 	"math/rand"
 	"net/http"
 	"os"
@@ -28,12 +28,14 @@ func main() {
 	ticker := time.NewTicker(20 * time.Millisecond)
 	defer ticker.Stop()
 
-	done := make(chan struct{})
-	for {
+	client := &http.Client{Timeout: 2 * time.Second}
+	url := "http://" + api_addr + "/events"
+
+	for range ticker.C {
 		latency := rand.Intn(100) + 13
 		event := Event{
 			Service:   "checkout-api",
-			Level:     "",
+			Level:     "INFO",
 			Message:   "salam",
 			LatencyMs: uint32(latency),
 		}
@@ -42,15 +44,15 @@ func main() {
 			panic("salam")
 		}
 
-		select {
-		case <-ticker.C:
-			http.NewRequestWithContext(context.Background(),
-				"GET",
-				"http://"+api_addr,
-				bytes.NewReader(payload),
-			)
-		case <-done:
-			fmt.Println("bye")
+		resp, err := client.Post(url, "application/json", bytes.NewReader(payload))
+		if err != nil {
+			fmt.Println("request failed:", err)
+			continue
+		}
+		io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusAccepted {
+			fmt.Println("unexpected status:", resp.Status)
 		}
 	}
 }

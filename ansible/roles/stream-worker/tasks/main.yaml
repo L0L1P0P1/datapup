@@ -1,29 +1,43 @@
+- name: Create stream-worker system user
+  ansible.builtin.user:
+    name: stream-worker
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
 - name: Create directory for Binary
   ansible.builtin.file:
     path: "/app"
     state: directory
     mode: "0750"
+    owner: stream-worker
+    group: stream-worker
 
 - name: Copy binary to Remote
   ansible.builtin.copy:
-    src: ../../../../service/stream-api/build/{{ item }}
+    src: ../../../../service/stream-worker/build/{{ item }}
     dest: /app/{{ item }}
     mode: "0755"
+    owner: stream-worker
+    group: stream-worker
+  notify:
+    - Reload systemd
+    - Restart stream-worker
   loop:
-    - stream-api
+    - stream-worker
     - .env
 
 - name: Deploy systemd service
   ansible.builtin.template:
-    src: stream-api.service.j2
-    dest: /etc/systemd/system/stream-api.service
+    src: stream-worker.service.j2
+    dest: /etc/systemd/system/stream-worker.service
     mode: "0644"
   notify:
     - Reload systemd
-    - Restart stream-api
+    - Restart stream-worker
 
-- name: Ensure stream-api service is started and enabled
+- name: Ensure stream-worker service is started and enabled
   ansible.builtin.service:
-    name: stream-api
+    name: stream-worker
     state: started
     enabled: true

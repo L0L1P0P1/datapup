@@ -4,5 +4,5 @@
 
 - name: Restart api
   ansible.builtin.service:
-    name: loadgen
+    name: api.service
     state: restarted

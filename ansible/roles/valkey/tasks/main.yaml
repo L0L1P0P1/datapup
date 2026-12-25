@@ -4,6 +4,10 @@
       - ca-certificates
       - curl
       - tar
+      - make
+      - build-essential
+      - pkg-config
+      - libsystemd-dev
     state: present
     update_cache: true
 
@@ -16,14 +20,22 @@
 
 - name: Download and extract Valkey
   ansible.builtin.unarchive:
-    src: "https://download.valkey.io/releases/valkey-{{ valkey_version }}-noble-x86_64.tar.gz"
+    src: "https://github.com/valkey-io/valkey/archive/refs/tags/{{ valkey_version }}.tar.gz"
     dest: /tmp
     remote_src: true
     creates: "/tmp/valkey-{{ valkey_version }}"
 
+- name: Build Valkey
+  ansible.builtin.command:
+    argv:
+      - make
+      - USE_SYSTEMD=yes
+    chdir: "/tmp/valkey-{{ valkey_version }}"
+    creates: "/tmp/valkey-{{ valkey_version }}/src/valkey-server"
+
 - name: Install Valkey binaries
   ansible.builtin.copy:
-    src: "/tmp/valkey-{{ valkey_version }}-noble-x86_64/bin/{{ item }}"
+    src: "/tmp/valkey-{{ valkey_version }}/src/{{ item }}"
     dest: "/usr/local/bin/{{ item }}"
     mode: "0755"
     remote_src: true

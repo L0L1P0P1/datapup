@@ -22,7 +22,7 @@ func main() {
 	kafka, err := kgo.NewClient(
 		kgo.SeedBrokers(kafkaAddr),
 		kgo.ConsumeTopics("raw-logs"),
-		kgo.ConsumerGroup("datapup-stream-api"),
+		kgo.ConsumerGroup("datapup-stream-worker"),
 		kgo.DisableAutoCommit(),
 	)
 	if err != nil {

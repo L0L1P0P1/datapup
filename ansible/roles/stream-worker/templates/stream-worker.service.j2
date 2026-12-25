@@ -1,13 +1,13 @@
 [Unit]
-Description=stream-api go binary
+Description=stream-worker go binary
 After=network.target
 
 [Service]
 Type=simple
-User=stream-api
-Group=stream-api
+User=stream-worker
+Group=stream-worker
 WorkingDirectory=/app
-ExecStart=/app/stream-api
+ExecStart=/app/stream-worker
 Restart=always
 RestartSec=3
 
