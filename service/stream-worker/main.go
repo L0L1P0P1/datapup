@@ -18,7 +18,7 @@ func main() {
 		log.Println("no .env file found, using environment / defaults")
 	}
 	kafkaAddr := getEnv("KAFKA_ADDR", "10.131.96.10:9092")
-	clickhouseAddr := getEnv("CLICKHOUSE_ADDR", "10.131.96.20:8123")
+	clickhouseAddr := getEnv("CLICKHOUSE_ADDR", "10.131.96.20:9000")
 	kafka, err := kgo.NewClient(
 		kgo.SeedBrokers(kafkaAddr),
 		kgo.ConsumeTopics("raw-logs"),
@@ -47,6 +47,7 @@ func main() {
 			select {
 			case <-ticker.C:
 				k.CommitOffsets(ctx)
+				log.Println("mark commited to kafka")
 			case <-ctx.Done():
 				k.CommitOffsets(ctx)
 				stop()
@@ -63,6 +64,7 @@ func main() {
 			log.Println("failed to insert batch")
 		}
 		batch.MarkCommit()
+		log.Println("batch put in clickhouse, marked")
 	}
 
 }
