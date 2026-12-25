@@ -23,6 +23,11 @@ locals {
     stream-worker-01 = "10.131.96.50"
   }
 
+  docker = {
+    grafana    = "10.131.96.60"
+    prometheus = "10.131.96.70"
+  }
+
   cloud_init = <<-EOF
     #cloud-config
     package_update: true
@@ -108,5 +113,79 @@ resource "incus_instance" "containers" {
 
   wait_for {
     type = "ipv4"
+  }
+}
+
+resource "incus_image" "grafana" {
+  source_image = {
+    remote = "docker"
+    name   = "grafana/grafana"
+    type   = "container"
+  }
+}
+
+resource "incus_image" "prometheus" {
+  source_image = {
+    remote = "docker"
+    name   = "prom/prometheus"
+    type   = "container"
+  }
+}
+
+resource "incus_instance" "grafana" {
+  project = "default"
+  name    = "grafana"
+  image   = incus_image.grafana.fingerprint
+
+  device {
+    name = "storage"
+    type = "disk"
+
+    properties = {
+      path = "/"
+      pool = "default"
+    }
+  }
+
+  device {
+    name = "eth0"
+    type = "nic"
+
+    properties = {
+      network        = "incusbr0"
+      "ipv4.address" = local.docker.grafana
+    }
+  }
+}
+
+resource "incus_instance" "prometheus" {
+  project = "default"
+  name    = "prometheus"
+  image   = incus_image.prometheus.fingerprint
+
+  file {
+    target_path = "/etc/prometheus/prometheus.yml"
+    content     = file("${path.module}/files/prometheus.yml")
+    mode        = "0555"
+  }
+
+  device {
+    name = "storage"
+    type = "disk"
+
+    properties = {
+      path = "/"
+      pool = "default"
+    }
+  }
+
+  device {
+    name = "eth0"
+    type = "nic"
+
+    properties = {
+      network        = "incusbr0"
+      "ipv4.address" = local.docker.prometheus
+    }
   }
 }
